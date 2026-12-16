@@ -1,0 +1,31 @@
+mix,opponent_count,seed,best_fitness,best_coop_pct,best_chromosome,strategy_desc
+Az İhanetçi (%14),7,0,2.7091,71.66,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Az İhanetçi (%14),7,1,2.7187,71.64,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Az İhanetçi (%14),7,2,2.7107,71.64,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Az İhanetçi (%14),7,3,2.7084,71.65,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Az İhanetçi (%14),7,4,2.7094,71.7,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Az İhanetçi (%14),7,5,2.7059,71.66,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Az İhanetçi (%14),7,6,2.7128,71.65,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Az İhanetçi (%14),7,7,2.7123,71.64,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Az İhanetçi (%14),7,8,2.7101,71.66,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Az İhanetçi (%14),7,9,2.7079,71.64,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Dengeli (%50),12,0,1.9949,42.01,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Dengeli (%50),12,1,2.0005,42.0,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Dengeli (%50),12,2,1.9958,42.0,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Dengeli (%50),12,3,1.9945,42.0,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Dengeli (%50),12,4,1.995,42.04,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Dengeli (%50),12,5,1.993,42.01,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Dengeli (%50),12,6,1.997,42.01,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Dengeli (%50),12,7,1.9968,42.0,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Dengeli (%50),12,8,1.9955,42.01,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Dengeli (%50),12,9,1.9942,42.0,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+Çok İhanetçi (%80),10,0,1.4665,11.65,00110,ilk: D | CC->D  CD->C  DC->C  DD->D
+Çok İhanetçi (%80),10,1,1.4665,11.65,00110,ilk: D | CC->D  CD->C  DC->C  DD->D
+Çok İhanetçi (%80),10,2,1.4665,11.65,00110,ilk: D | CC->D  CD->C  DC->C  DD->D
+Çok İhanetçi (%80),10,3,1.4665,11.65,00110,ilk: D | CC->D  CD->C  DC->C  DD->D
+Çok İhanetçi (%80),10,4,1.4665,11.65,00110,ilk: D | CC->D  CD->C  DC->C  DD->D
+Çok İhanetçi (%80),10,5,1.4665,11.65,00110,ilk: D | CC->D  CD->C  DC->C  DD->D
+Çok İhanetçi (%80),10,6,1.4665,11.65,00110,ilk: D | CC->D  CD->C  DC->C  DD->D
+Çok İhanetçi (%80),10,7,1.4665,11.65,00110,ilk: D | CC->D  CD->C  DC->C  DD->D
+Çok İhanetçi (%80),10,8,1.4665,11.65,00110,ilk: D | CC->D  CD->C  DC->C  DD->D
+Çok İhanetçi (%80),10,9,1.4665,11.65,00110,ilk: D | CC->D  CD->C  DC->C  DD->D

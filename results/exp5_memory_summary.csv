@@ -1,0 +1,3 @@
+memory,n_genes,n,fitness_mean,fitness_std,fitness_ci95,coop_mean_pct,coop_std_pct,coop_ci95_pct,most_common_chromosome
+1,5,10,2.7105,0.0035,0.0025,71.65,0.02,0.01,11000 (10/10)
+2,18,10,2.7161,0.0025,0.0018,71.79,0.04,0.03,111010100011000100 (1/10)

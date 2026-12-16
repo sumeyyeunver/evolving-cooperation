@@ -1,0 +1,3 @@
+rounds,n,fitness_mean,fitness_std,fitness_ci95,coop_mean_pct,coop_std_pct,coop_ci95_pct,most_common_chromosome
+20,10,2.6875,0.0154,0.011,73.52,0.21,0.15,11000 (10/10)
+200,10,2.7105,0.0035,0.0025,71.65,0.02,0.01,11000 (10/10)
