@@ -38,7 +38,7 @@ ipd/
   game.py         Oyun motoru: puan tablosu, iki oyuncu arasında maç, gürültü
   strategies.py   Hazır stratejiler ve kromozomla tanımlanan LookupStrategy
   tournament.py   Round-robin turnuva ve GA için evaluate_against (fitness)
-  ga.py           Genetik algoritma (yapılacak)
+  ga.py           Genetik algoritma: seçim, çaprazlama, mutasyon, run_ga
 experiments/      Deney scriptleri (yapılacak)
 results/          CSV çıktıları ve grafikler
 tests/            Birim testleri
@@ -102,7 +102,7 @@ Bir fitness hesabı yaklaşık 2–3 ms sürüyor, yani 50 kişilik popülasyonl
 | Kişi | Kısım | Durum |
 |---|---|---|
 | Sümeyye | Oyun motoru, hazır stratejiler, turnuva, kodun birleştirilmesi | Tamamlandı |
-| Hayrunnisa | Genetik algoritma (`ipd/ga.py`) | Başlanacak |
+| Hayrunnisa | Genetik algoritma (`ipd/ga.py`) | Tamamlandı |
 | Hayrunnida | Deneyler, istatistik, grafikler (`experiments/`) | Başlanacak |
 | Ayşenur | Literatür taraması, rapor, sunum | Başlanacak |
 
