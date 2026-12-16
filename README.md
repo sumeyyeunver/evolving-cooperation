@@ -102,7 +102,7 @@ Bir fitness hesabı yaklaşık 2–3 ms sürüyor, yani 50 kişilik popülasyonl
 | Kişi | Kısım | Durum |
 |---|---|---|
 | Sümeyye | Oyun motoru, hazır stratejiler, turnuva, kodun birleştirilmesi | Tamamlandı |
-| Nisa | Genetik algoritma (`ipd/ga.py`) | Başlanacak |
+| Hayrunnisa | Genetik algoritma (`ipd/ga.py`) | Başlanacak |
 | Hayrunnida | Deneyler, istatistik, grafikler (`experiments/`) | Başlanacak |
 | Ayşenur | Literatür taraması, rapor, sunum | Başlanacak |
 
