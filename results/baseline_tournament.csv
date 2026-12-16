@@ -1,0 +1,8 @@
+strategy,mean_score,coop_rate
+GrimTrigger,2.6707,0.6695
+TitForTat,2.5417,0.7515
+TitForTwoTats,2.4715,0.7935
+Pavlov,2.4607,0.8327
+AlwaysDefect,2.3393,0.0000
+AlwaysCooperate,2.2400,1.0000
+Random,2.1222,0.4955
