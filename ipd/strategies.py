@@ -1,81 +1,151 @@
-"""Stratejiler.
+"""Stratejiler: oyuncuların nasıl oynayacağına karar veren kurallar.
 
-Her strateji `move(my_history, opp_history, rng)` metoduyla bir sonraki
-hamlesini ("C" veya "D") döndürür.
+BU DOSYA NE YAPIYOR?
+    İki tür strateji içerir:
+    1) Hazır (baseline) stratejiler: Tit-for-Tat, Grim gibi literatürde
+       bilinen stratejiler. Karşılaştırma ve rakip olarak kullanılır.
+    2) LookupStrategy: davranışı bir kromozomla (0/1 listesi) belirlenen
+       strateji. Genetik algoritma bu stratejiyi evrimleştirir.
 
-Genetik algoritmanın kullanacağı strateji `LookupStrategy` sınıfıdır.
-Kromozom 0/1 listesidir (1 = C, 0 = D):
+ORTAK KURAL
+    Her strateji move(my_history, opp_history, rng) metoduna sahiptir ve
+    bir sonraki hamlesini ("C" veya "D") döndürür.
+        my_history  : benim şimdiye kadarki hamlelerim, ör. ["C", "C", "D"]
+        opp_history : rakibin şimdiye kadarki hamleleri
+        rng         : rastgele sayı üreteci (sadece Random stratejisi kullanır)
+    Geçmiş listeleri ilk turda boştur ([]).
 
-  memory=1 için 5 gen:
-    gen[0]   -> ilk hamle
-    gen[1]   -> geçen tur (ben C, rakip C) olduysa
-    gen[2]   -> geçen tur (ben C, rakip D) olduysa
-    gen[3]   -> geçen tur (ben D, rakip C) olduysa
-    gen[4]   -> geçen tur (ben D, rakip D) olduysa
+KROMOZOM (LookupStrategy için)
+    Kromozom 0/1 listesidir: 1 = C (işbirliği), 0 = D (ihanet).
 
-  memory=n için genel hâli:
-    ilk n gen      -> ilk n turdaki hamleler
-    kalan 4**n gen -> son n turun her olası durumu için cevap
-  (memory=2 için 2 + 16 = 18 gen)
+    memory=1 (sadece bir önceki tura bakan) strateji için 5 gen:
+        gen[0] -> ilk turda ne oynanacak
+        gen[1] -> geçen tur (ben C, rakip C) olduysa ne oynanacak
+        gen[2] -> geçen tur (ben C, rakip D) olduysa
+        gen[3] -> geçen tur (ben D, rakip C) olduysa
+        gen[4] -> geçen tur (ben D, rakip D) olduysa
+
+    Örnek: Tit-for-Tat = [1, 1, 0, 1, 0]
+        ilk tur C, rakip C oynadıysa C, rakip D oynadıysa D.
+        Yani rakip ne yaptıysa onu yapar.
+
+    memory=n için genel hâli:
+        ilk n gen      -> ilk n turdaki hamleler (henüz n turluk geçmiş yok)
+        kalan 4**n gen -> son n turun her olası durumu için cevap
+    Bir turda 4 olası durum var (CC, CD, DC, DD). n tura bakınca 4**n durum olur.
+    memory=2 için: 2 + 16 = 18 gen.
 """
 
 from __future__ import annotations
 
 import random
 
-from .game import C, D
+from .game import C, D   # hamle sabitlerini oyun motorundan al
 
 
 class Strategy:
-    name = "Strategy"
+    """Bütün stratejilerin ortak atası (temel sınıf).
+
+    Yeni bir strateji yazmak için bu sınıftan türetip move() metodunu
+    yazmak yeterli. Örnek:
+        class HepC(Strategy):
+            name = "HepC"
+            def move(self, my_history, opp_history, rng):
+                return C
+    """
+
+    name = "Strategy"   # turnuva tablosunda görünecek isim
 
     def reset(self) -> None:
-        """Her maçın başında çağrılır. Durum tutan stratejiler burada sıfırlanır."""
+        """Her maçın başında çağrılır.
+
+        Maç içinde bilgi biriktiren bir strateji olsaydı burada sıfırlanırdı.
+        Bizim stratejilerimiz bilgiyi geçmiş listelerinden okuduğu için
+        şu an hiçbiri bunu kullanmıyor, ama ileride lazım olursa hazır.
+        """
 
     def move(self, my_history: list[str], opp_history: list[str],
              rng: random.Random) -> str:
+        """Bir sonraki hamleyi döndürür. Her alt sınıf bunu kendisi yazmalı."""
         raise NotImplementedError
 
     def __repr__(self) -> str:
+        # print(strateji) yazınca anlamsız bir adres yerine adı görünsün diye.
         return self.name
 
 
-# ---------------------------------------------------------------------------
-# Genetik algoritmanın kullanacağı kromozom tabanlı strateji
-# ---------------------------------------------------------------------------
+# ===========================================================================
+# GENETİK ALGORİTMANIN KULLANDIĞI KROMOZOMLU STRATEJİ
+# ===========================================================================
 
 def chromosome_length(memory: int) -> int:
+    """Verilen hafıza için kromozomun kaç gen olması gerektiğini hesaplar.
+
+    memory=1 -> 1 + 4  = 5
+    memory=2 -> 2 + 16 = 18
+    memory=3 -> 3 + 64 = 67
+    """
     return memory + 4 ** memory
 
 
 class LookupStrategy(Strategy):
-    """Kromozomla tanımlanan, son `memory` tura bakan strateji."""
+    """Davranışı kromozomla belirlenen, son `memory` tura bakan strateji.
+
+    "Lookup" (tablodan bakma) denmesinin sebebi: strateji hiçbir hesap
+    yapmaz, sadece son turlarda ne olduğuna bakar ve kromozomdaki ilgili
+    geni okur. Kromozom aslında bir cevap tablosu.
+    """
 
     def __init__(self, chromosome, memory: int = 1, name: str | None = None):
+        # Gelen kromozomun her genini tam sayıya çevir.
+        # Böylece [True, False, ...] ya da "11010" gibi girdiler de çalışır.
         chromosome = [int(g) for g in chromosome]
+
+        # Uzunluk kontrolü: yanlış uzunlukta kromozom gelirse hemen hata ver.
+        # Hata sessizce geçseydi strateji yanlış genleri okurdu ve sonuçlar
+        # fark edilmeden bozulurdu.
         expected = chromosome_length(memory)
         if len(chromosome) != expected:
             raise ValueError(
                 f"memory={memory} için kromozom {expected} gen olmalı, "
                 f"{len(chromosome)} verildi")
+
         self.chromosome = chromosome
         self.memory = memory
+        # İsim verilmediyse kromozomun kendisini isim yap: "Evolved[11010]"
         self.name = name or "Evolved[" + "".join(map(str, chromosome)) + "]"
 
     def move(self, my_history, opp_history, rng):
-        t = len(my_history)
-        n = self.memory
+        t = len(my_history)   # şu ana kadar kaç tur oynandı
+        n = self.memory       # kaç tur geriye bakıyoruz
+
+        # Oyunun başında henüz n turluk geçmiş yok. Bu turlarda kromozomun
+        # ilk n genini kullan. memory=1 için bu sadece ilk tur (gen[0]).
         if t < n:
             return C if self.chromosome[t] else D
-        # Son n turu bir indekse çevir. Her tur 2 bit: (ben D mi?, rakip D mi?)
-        # Böylece memory=1 için sıra CC=0, CD=1, DC=2, DD=3 olur.
+
+        # Son n turu tek bir sayıya (indekse) çeviriyoruz.
+        # Her tur 2 bitle ifade edilir: (ben D mi?, rakip D mi?)
+        #     CC -> 0, CD -> 1, DC -> 2, DD -> 3
+        # Birden fazla tur varsa sayıyı 4 tabanında büyütüyoruz.
+        # (Onluk sistemde bir rakam eklerken 10 ile çarpmak gibi.)
+        #
+        # memory=1 örneği: geçen tur ben C, rakip D oynadı
+        #     idx = 0 * 4 + (False)*2 + (True) = 0 + 0 + 1 = 1
+        #     kromozomda bakılacak gen: n + idx = 1 + 1 = gen[2]  (CD durumu)
         idx = 0
-        for i in range(t - n, t):
+        for i in range(t - n, t):   # son n turun indeksleri
             idx = idx * 4 + (my_history[i] == D) * 2 + (opp_history[i] == D)
+
+        # İlk n gen başlangıç turları için ayrıldığı için n kadar kaydırıyoruz.
         return C if self.chromosome[n + idx] else D
 
     def describe(self) -> str:
-        """memory=1 stratejiyi okunur şekilde yazar (rapor ve sunum için)."""
+        """memory=1 stratejiyi okunur şekilde yazar (demo ve rapor için).
+
+        Örnek çıktı: "ilk: C | CC->C  CD->D  DC->C  DD->D"
+        Bu TFT demektir.
+        """
         if self.memory != 1:
             return self.name
         g = ["C" if x else "D" for x in self.chromosome]
@@ -83,22 +153,25 @@ class LookupStrategy(Strategy):
                 f"DC->{g[3]}  DD->{g[4]}")
 
 
-# ---------------------------------------------------------------------------
-# Hazır (baseline) stratejiler
-# ---------------------------------------------------------------------------
+# ===========================================================================
+# HAZIR (BASELINE) STRATEJİLER
+# ===========================================================================
 
-# Memory-1 stratejilerin kromozom karşılıkları. GA sonucunu bunlarla
-# karşılaştırmak için kullanılabilir ("evrimleşen strateji TFT'ye benziyor" gibi).
+# Bilinen memory-1 stratejilerin kromozom karşılıkları.
+# Genetik algoritmanın bulduğu kromozomu bunlarla karşılaştırıp
+# "evrimleşen strateji TFT'ye benziyor" gibi yorumlar yapabiliriz.
+#                   [ilk, CC, CD, DC, DD]
 KNOWN_MEMORY_ONE = {
-    "AlwaysCooperate": [1, 1, 1, 1, 1],
-    "AlwaysDefect":    [0, 0, 0, 0, 0],
-    "TitForTat":       [1, 1, 0, 1, 0],
-    "Pavlov":          [1, 1, 0, 0, 1],  # Win-Stay Lose-Shift
-    "SuspiciousTFT":   [0, 1, 0, 1, 0],
+    "AlwaysCooperate": [1, 1, 1, 1, 1],   # ne olursa olsun C
+    "AlwaysDefect":    [0, 0, 0, 0, 0],   # ne olursa olsun D
+    "TitForTat":       [1, 1, 0, 1, 0],   # rakibin son hamlesini kopyala
+    "Pavlov":          [1, 1, 0, 0, 1],   # aynı hamle olduysa C, farklıysa D
+    "SuspiciousTFT":   [0, 1, 0, 1, 0],   # TFT gibi ama ilk turda D ile başlar
 }
 
 
 class AlwaysCooperate(Strategy):
+    """Her zaman işbirliği yapar. En saf strateji, kolayca sömürülür."""
     name = "AlwaysCooperate"
 
     def move(self, my_history, opp_history, rng):
@@ -106,6 +179,7 @@ class AlwaysCooperate(Strategy):
 
 
 class AlwaysDefect(Strategy):
+    """Her zaman ihanet eder. En bencil strateji."""
     name = "AlwaysDefect"
 
     def move(self, my_history, opp_history, rng):
@@ -113,51 +187,79 @@ class AlwaysDefect(Strategy):
 
 
 class TitForTat(Strategy):
-    """İlk turda işbirliği yapar, sonra rakibin son hamlesini kopyalar."""
+    """Göze göz: ilk turda işbirliği yapar, sonra rakibin son hamlesini kopyalar.
+
+    Axelrod'un 1980'deki ünlü turnuvasını kazanan strateji.
+    İyi niyetli (ilk C), misillemeci (D'ye D ile cevap) ve affedici
+    (rakip C'ye dönerse o da döner).
+    """
     name = "TitForTat"
 
     def move(self, my_history, opp_history, rng):
+        # opp_history boşsa (ilk tur) C, değilse rakibin son hamlesi.
+        # opp_history[-1] listenin son elemanı demek.
         return opp_history[-1] if opp_history else C
 
 
 class TitForTwoTats(Strategy):
-    """Rakip art arda iki kez ihanet ederse ihanet eder. Daha affedici."""
+    """Rakip art arda İKİ kez ihanet ederse ihanet eder. TFT'den daha affedici.
+
+    Tek bir ihaneti (belki yanlışlıkla yapılmıştır) görmezden gelir.
+    """
     name = "TitForTwoTats"
 
     def move(self, my_history, opp_history, rng):
+        # opp_history[-2:] rakibin son iki hamlesi.
+        # İkisi de D ise ihanet, değilse işbirliği.
+        # İlk turlarda liste kısa olduğu için [D, D]'ye eşit olmaz, yani C oynar.
         return D if opp_history[-2:] == [D, D] else C
 
 
 class GrimTrigger(Strategy):
-    """Rakip bir kez ihanet ederse sonsuza kadar ihanet eder. Hiç affetmez."""
+    """Rakip bir kez bile ihanet ederse sonsuza kadar ihanet eder. Hiç affetmez."""
     name = "GrimTrigger"
 
     def move(self, my_history, opp_history, rng):
+        # Rakibin geçmişinde herhangi bir D varsa D, yoksa C.
         return D if D in opp_history else C
 
 
 class Pavlov(Strategy):
-    """Win-Stay Lose-Shift: iyi puan aldıysa aynı hamleyi tekrarlar, yoksa değiştirir."""
+    """Win-Stay Lose-Shift (Kazandıysan devam et, kaybettiysen değiştir).
+
+    İyi puan aldıysa (3 veya 5) aynı hamleyi tekrarlar,
+    kötü puan aldıysa (0 veya 1) hamlesini değiştirir.
+    Pratikte bu şu kurala denk gelir: geçen tur iki taraf aynı hamleyi
+    yaptıysa (CC veya DD) C oyna, farklı yaptıysa (CD veya DC) D oyna.
+    Gürültülü ortamlarda TFT'den iyi çalışabilir, çünkü karşılıklı
+    misilleme döngüsünden kendiliğinden çıkabilir.
+    """
     name = "Pavlov"
 
     def move(self, my_history, opp_history, rng):
-        if not my_history:
+        if not my_history:   # ilk tur
             return C
-        # İki oyuncu aynı hamleyi yaptıysa (CC veya DD) işbirliği, değilse ihanet
         return C if my_history[-1] == opp_history[-1] else D
 
 
 class RandomStrategy(Strategy):
+    """Rastgele oynar. Varsayılan olarak %50 işbirliği, %50 ihanet."""
+
     def __init__(self, p_cooperate: float = 0.5):
-        self.p = p_cooperate
+        self.p = p_cooperate   # işbirliği yapma olasılığı
         self.name = "Random" if p_cooperate == 0.5 else f"Random({p_cooperate})"
 
     def move(self, my_history, opp_history, rng):
+        # rng.random() 0 ile 1 arası sayı verir. p'den küçükse C.
         return C if rng.random() < self.p else D
 
 
 def baseline_strategies() -> list[Strategy]:
-    """Karşılaştırmada kullanılacak tüm hazır stratejiler."""
+    """Karşılaştırmada kullanılacak tüm hazır stratejilerin listesi.
+
+    Her çağrıldığında YENİ nesneler oluşturur, böylece bir deneyde yapılan
+    değişiklik başka bir deneyi etkilemez.
+    """
     return [
         AlwaysCooperate(),
         AlwaysDefect(),
@@ -170,7 +272,7 @@ def baseline_strategies() -> list[Strategy]:
 
 
 def get_strategy(name: str) -> Strategy:
-    """İsimle strateji oluşturur. Ör. get_strategy("TitForTat")."""
+    """İsimle strateji oluşturur. Örnek: get_strategy("TitForTat")."""
     for s in baseline_strategies():
         if s.name == name:
             return s
