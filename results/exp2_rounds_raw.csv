@@ -1,0 +1,21 @@
+rounds,seed,best_fitness,best_coop_pct,best_chromosome,strategy_desc
+20,0,2.6821,73.18,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+20,1,2.6986,73.5,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+20,2,2.6921,73.61,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+20,3,2.6736,73.39,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+20,4,2.6636,73.32,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+20,5,2.7007,73.75,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+20,6,2.7,73.71,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+20,7,2.6986,73.29,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+20,8,2.6643,73.79,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+20,9,2.7014,73.64,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+200,0,2.7091,71.66,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+200,1,2.7187,71.64,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+200,2,2.7107,71.64,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+200,3,2.7084,71.65,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+200,4,2.7094,71.7,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+200,5,2.7059,71.66,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+200,6,2.7128,71.65,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+200,7,2.7123,71.64,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+200,8,2.7101,71.66,11000,ilk: C | CC->C  CD->D  DC->D  DD->D
+200,9,2.7079,71.64,11000,ilk: C | CC->C  CD->D  DC->D  DD->D

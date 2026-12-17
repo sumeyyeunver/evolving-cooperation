@@ -1,0 +1,11 @@
+seed,best_chromosome,train_fitness,train_coop_pct,test_fitness,test_coop_pct,strategy_desc
+0,00001,2.5096,29.03,2.0917,35.83,ilk: D | CC->D  CD->D  DC->D  DD->C
+1,01000,2.5175,0.0,1.6867,0.0,ilk: D | CC->C  CD->D  DC->D  DD->D
+2,00000,2.5035,0.0,1.6867,0.0,ilk: D | CC->D  CD->D  DC->D  DD->D
+3,00000,2.5058,0.0,1.6867,0.0,ilk: D | CC->D  CD->D  DC->D  DD->D
+4,01000,2.5275,0.0,1.6867,0.0,ilk: D | CC->C  CD->D  DC->D  DD->D
+5,10000,2.5104,0.5,1.6967,0.5,ilk: C | CC->D  CD->D  DC->D  DD->D
+6,10000,2.5164,0.5,1.6967,0.5,ilk: C | CC->D  CD->D  DC->D  DD->D
+7,10000,2.5101,0.5,1.6967,0.5,ilk: C | CC->D  CD->D  DC->D  DD->D
+8,00010,2.5037,33.34,2.34,28.0,ilk: D | CC->D  CD->D  DC->C  DD->D
+9,10001,2.5106,29.29,2.1033,36.17,ilk: C | CC->D  CD->D  DC->D  DD->C
