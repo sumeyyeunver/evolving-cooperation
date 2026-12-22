@@ -1,8 +1,8 @@
 """Deney 1: Gürültü (Noise) Etkisi — 0.0, 0.01, 0.05.
 
-Amaç: Yanlışlıkla hamle yapma (gürültü) olasılığı arttıkça evrimleşen
-stratejilerin ortalama puanı, işbirliği oranı ve baskın kromozom yapısı
-nasıl değişiyor?
+Amaç: Oyuncuların yanlışlıkla ters hamle yapma (gürültü) olasılığı arttıkça
+evrimleşen en iyi stratejilerin ortalama puanı, işbirliği oranı ve baskın
+kromozom yapısı nasıl değişiyor?
 
 Çalıştırma (repo ana klasöründen):
     python3 -m experiments.exp1_noise
@@ -23,36 +23,46 @@ from experiments.utils import (
     summarize,
 )
 
+# Test edilecek gürültü seviyeleri (%0, %1, %5 yanlış hamle olasılığı)
 NOISE_LEVELS = [0.0, 0.01, 0.05]
 
 
-def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
-    raw_rows = []
-    summary_rows = []
+def run_experiment(seeds: list[int] | None = None) -> None:
+    """Tüm gürültü seviyelerinde GA'yı çoklu seed ile koşturur, CSV ve grafik üretir."""
+    if seeds is None:
+        seeds = DEFAULT_SEEDS
+
+    raw_rows = []      # Her (gürültü, seed) çiftinin tekil ham sonuçları
+    summary_rows = []  # Gürültü seviyesine göre özet istatistikler (mean, std, ci95)
 
     print("=== Deney 1: Gürültü (Noise) Analizi ===")
     print(f"Seviyeler: {NOISE_LEVELS} | Seed sayısı: {len(seeds)}\n")
 
     for noise in NOISE_LEVELS:
-        fitnesses = []
-        coops = []
-        chromosomes = []
+        fitnesses = []    # O gürültü seviyesinde her seed'den elde edilen en iyi puanlar
+        coops = []        # O gürültü seviyesinde her seed'in işbirliği oranları (%)
+        chromosomes = []  # Her seed'de evrimleşen en iyi 5-bitlik kromozomlar
 
-        # Gürültülü ortamda şans etkisini azaltmak için tekrar sayısını artırıyoruz
+        # Gürültülü ortamda tek bir maçtaki şans etkisini azaltmak için her eşleşmeyi
+        # 3 kez tekrarlayıp ortalamasını alıyoruz; gürültüsüz ortamda 1 tekrar yeterlidir.
         reps = 3 if noise > 0 else 1
 
         for seed in seeds:
+            # Memory-1 (5 bitlik kromozom) ile genetik algoritmayı çalıştır.
+            # rounds, pop_size, generations gibi diğer parametreler ipd.ga varsayılanlarını kullanır.
             res = run_ga(
                 memory=1,
                 noise=noise,
                 repetitions=reps,
                 seed=seed,
             )
+
             chrom_str = chromosome_to_str(res.best_chromosome)
             fitnesses.append(res.best_fitness)
-            coops.append(res.best_coop * 100.0)  # yüzde olarak
+            coops.append(res.best_coop * 100.0)  # 0-1 oranını 0-100 yüzdesine çevir
             chromosomes.append(chrom_str)
 
+            # Denetim ve detaylı analiz için tekil seed sonucunu kaydet
             raw_rows.append({
                 "noise": noise,
                 "seed": seed,
@@ -62,8 +72,11 @@ def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
                 "strategy_desc": res.best_strategy.describe(),
             })
 
+        # 10 seed üzerinden ortalama, örneklem standart sapması ve %95 güven aralığını hesapla
         fit_stats = summarize(fitnesses)
         coop_stats = summarize(coops)
+
+        # 10 koşum içinde en sık ortaya çıkan (baskın) kromozomu ve kaç kez görüldüğünü bul
         most_common_chrom, count = Counter(chromosomes).most_common(1)[0]
 
         summary_rows.append({
@@ -85,6 +98,7 @@ def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
             f"Baskın: {most_common_chrom} ({count}/{len(seeds)})"
         )
 
+    # Ham ve özet sonuçları results/ klasörüne CSV olarak kaydet
     save_csv(
         "exp1_noise_raw.csv",
         ["noise", "seed", "best_fitness", "best_coop_pct", "best_chromosome", "strategy_desc"],
@@ -101,13 +115,17 @@ def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
         summary_rows,
     )
 
+    # Özet istatistiklerden iki panelli çubuk grafiği çiz ve kaydet
     plot_results(summary_rows)
 
 
 def plot_results(summary_rows: list[dict]) -> None:
+    """Gürültü seviyelerine göre ortalama puan ve işbirliği oranını (%95 güven aralığıyla) çizer."""
     ensure_results_dir()
-    labels = [f"%{int(r['noise'] * 100)}" for r in summary_rows]
-    x = range(len(labels))
+
+    # ':g' formatı tam sayıları (%0, %1, %5) ve ondalıkları (%0.5) yuvarlamadan düzgün gösterir
+    labels = [f"%{r['noise'] * 100:g}" for r in summary_rows]
+    x = list(range(len(labels)))
 
     fit_means = [r["fitness_mean"] for r in summary_rows]
     fit_cis = [r["fitness_ci95"] for r in summary_rows]
@@ -117,25 +135,34 @@ def plot_results(summary_rows: list[dict]) -> None:
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5))
 
-    # Sol grafik: Ortalama Puan
+    # --- Sol grafik: Tur Başına Ortalama Puan ---
     ax1.bar(x, fit_means, yerr=fit_cis, capsize=6, color="#4C72B0", alpha=0.88, width=0.55)
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels)
     ax1.set_xlabel("Gürültü Oranı (Noise)")
     ax1.set_ylabel("Tur Başına Ortalama Puan (0–5)")
-    ax1.set_title("Gürültüye Göre Ortalama Puan (%95 GA)")
+    ax1.set_title("Gürültüye Göre Ortalama Puan (%95 Güven Aralığı)")
+    # Karşılıklı işbirliği 3.0 olduğu için farkları net görmek adına y ekseni 0–3.5 aralığında tutuldu
     ax1.set_ylim(0, 3.5)
     ax1.grid(axis="y", linestyle="--", alpha=0.4)
 
-    # Sağ grafik: İşbirliği Oranı
+    # Çubukların üzerine ortalama puan değerlerini yazdır (hata çubuğu üstüne yerleşecek şekilde)
+    for i, (mean, ci) in enumerate(zip(fit_means, fit_cis)):
+        ax1.text(i, mean + ci + 0.08, f"{mean:.2f}", ha="center", va="bottom", fontsize=9, fontweight="bold")
+
+    # --- Sağ grafik: İşbirliği Oranı (%) ---
     ax2.bar(x, coop_means, yerr=coop_cis, capsize=6, color="#55A868", alpha=0.88, width=0.55)
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels)
     ax2.set_xlabel("Gürültü Oranı (Noise)")
     ax2.set_ylabel("İşbirliği Oranı (%)")
-    ax2.set_title("Gürültüye Göre İşbirliği Oranı (%95 GA)")
-    ax2.set_ylim(0, 100)
+    ax2.set_title("Gürültüye Göre İşbirliği Oranı (%95 Güven Aralığı)")
+    ax2.set_ylim(0, 105)
     ax2.grid(axis="y", linestyle="--", alpha=0.4)
+
+    # Çubukların üzerine ortalama işbirliği yüzdelerini yazdır
+    for i, (mean, ci) in enumerate(zip(coop_means, coop_cis)):
+        ax2.text(i, mean + ci + 2.5, f"%{mean:.1f}", ha="center", va="bottom", fontsize=9, fontweight="bold")
 
     plt.tight_layout()
     out_path = RESULTS_DIR / "exp1_noise.png"

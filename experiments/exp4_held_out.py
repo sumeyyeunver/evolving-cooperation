@@ -1,8 +1,8 @@
 """Deney 4: Held-Out Test — Eğitim Rakipleri vs. Görmediği Rakipler.
 
 Amaç: Genetik algoritmanın bulduğu strateji sadece eğitimdeki rakiplere mi
-ezber yapıyor (overfitting), yoksa hiç görmediği yeni stratejilere karşı da
-iyi puan ve işbirliği üretebiliyor mu (genelleme)?
+uyum sağlıyor (overfitting / ezberleme), yoksa eğitim sırasında hiç görmediği
+yeni stratejilere karşı da yüksek puan ve işbirliği üretebiliyor mu (genelleme)?
 
 Çalıştırma (repo ana klasöründen):
     python3 -m experiments.exp4_held_out
@@ -25,18 +25,23 @@ from experiments.utils import (
     summarize,
 )
 
-# Eğitimde kullanılacak strateji anahtar kelimeleri (sınıf adına göre)
+# Eğitim kümesine dahil edilecek 4 temel rakip arketipi (sınıf adına göre)
 TRAIN_KEYS = ("alwayscooperate", "alwaysdefect", "titfortat", "random")
 
 
 def split_opponents() -> tuple[list, list]:
-    """7 hazır stratejiyi eğitim (4) ve held-out test (3) olarak ikiye ayırır."""
+    """7 hazır stratejiyi eğitim (4) ve held-out test (3) olarak iki ayrı kümeye böler.
+
+    Eğitim: AlwaysCooperate, AlwaysDefect, TitForTat, RandomStrategy
+    Held-Out Test: TitForTwoTats, GrimTrigger, Pavlov
+    """
     all_strats = baseline_strategies()
     train_ops = []
     test_ops = []
 
     for s in all_strats:
         name = type(s).__name__.lower()
+        # 'two not in name': TitForTwoTats'ın yanlışlıkla eğitim kümesine girmesini önleyen savunmacı kontrol
         if any(name == k or name.startswith(k) for k in TRAIN_KEYS) and "two" not in name:
             train_ops.append(s)
         else:
@@ -45,7 +50,11 @@ def split_opponents() -> tuple[list, list]:
     return train_ops, test_ops
 
 
-def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
+def run_experiment(seeds: list[int] | None = None) -> None:
+    """GA'yı yalnızca eğitim rakipleriyle eğitir, en iyi stratejiyi held-out rakiplerde test eder."""
+    if seeds is None:
+        seeds = DEFAULT_SEEDS
+
     train_ops, test_ops = split_opponents()
     train_names = [type(s).__name__ for s in train_ops]
     test_names = [type(s).__name__ for s in test_ops]
@@ -56,12 +65,12 @@ def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
     print(f"Seed sayısı: {len(seeds)}\n")
 
     raw_rows = []
-    train_fits, train_coops = [], []
-    test_fits, test_coops = [], []
-    chromosomes = []
+    train_fits, train_coops = [], []  # Eğitim kümesindeki puan ve işbirliği yüzdeleri
+    test_fits, test_coops = [], []    # Hiç görmediği (held-out) kümedeki puan ve işbirliği yüzdeleri
+    chromosomes = []                  # Her seed'de evrimleşen en iyi kromozomlar
 
     for seed in seeds:
-        # 1. Sadece eğitim rakipleriyle evrimleştir
+        # 1. Aşama (Eğitim): Ajanları yalnızca 4 eğitim rakibine karşı evrimleştir
         res = run_ga(
             memory=1,
             opponents=train_ops,
@@ -70,7 +79,9 @@ def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
             seed=seed,
         )
 
-        # 2. Bulunan en iyi stratejiyi hiç görmediği test rakiplerine karşı ölç
+        # 2. Aşama (Held-Out Test): Evrimleşen en iyi stratejiyi hiç görmediği 3 rakibe karşı değerlendir.
+        # seed + 1000 ile eğitimden bağımsız ama tekrar üretilebilir bir rastgelelik akışı oluşturulur.
+        # repetitions=10, test kümesinde rastgelelik/gürültü olması hâlinde kararlı ölçüm sağlar.
         eval_rng = random.Random(seed + 1000)
         test_fit, test_coop = evaluate_against(
             res.best_strategy,
@@ -88,6 +99,7 @@ def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
         test_coops.append(test_coop * 100.0)
         chromosomes.append(chrom_str)
 
+        # Her seed için eğitim ve test performansını yan yana ham tabloya kaydet
         raw_rows.append({
             "seed": seed,
             "best_chromosome": chrom_str,
@@ -98,8 +110,10 @@ def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
             "strategy_desc": res.best_strategy.describe(),
         })
 
+    # 10 seed içinde en sık ortaya çıkan (baskın) kromozomu bul
     most_common_chrom, count = Counter(chromosomes).most_common(1)[0]
 
+    # Eğitim ve Held-Out kümeleri için ortalama, std ve %95 güven aralığını ayrı ayrı özetle
     summary_rows = []
     for split_name, fits, coops in [
         ("Eğitim (Train)", train_fits, train_coops),
@@ -126,6 +140,7 @@ def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
 
     print(f"\nBaskın kromozom: {most_common_chrom} ({count}/{len(seeds)})")
 
+    # Ham ve özet sonuçları results/ klasörüne CSV olarak kaydet
     save_csv(
         "exp4_held_out_raw.csv",
         [
@@ -147,13 +162,15 @@ def run_experiment(seeds: list[int] = DEFAULT_SEEDS) -> None:
         summary_rows,
     )
 
+    # Eğitim vs. Held-Out karşılaştırma grafiğini çiz
     plot_results(summary_rows)
 
 
 def plot_results(summary_rows: list[dict]) -> None:
+    """Eğitim ve held-out kümelerindeki ortalama puan ve işbirliği oranını çizer."""
     ensure_results_dir()
     labels = [r["split"] for r in summary_rows]
-    x = range(len(labels))
+    x = list(range(len(labels)))
 
     fit_means = [r["fitness_mean"] for r in summary_rows]
     fit_cis = [r["fitness_ci95"] for r in summary_rows]
@@ -163,21 +180,31 @@ def plot_results(summary_rows: list[dict]) -> None:
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.5))
 
+    # --- Sol grafik: Eğitim vs. Held-Out Ortalama Puan ---
     ax1.bar(x, fit_means, yerr=fit_cis, capsize=6, color=["#4C72B0", "#DD8452"], alpha=0.88, width=0.45)
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels)
+    ax1.set_xlabel("Değerlendirme Kümesi")
     ax1.set_ylabel("Tur Başına Ortalama Puan (0–5)")
-    ax1.set_title("Eğitim vs. Held-Out Ortalama Puan (%95 GA)")
+    ax1.set_title("Eğitim vs. Held-Out Ortalama Puan (%95 Güven Aralığı)")
     ax1.set_ylim(0, 3.5)
     ax1.grid(axis="y", linestyle="--", alpha=0.4)
 
+    for i, (mean, ci) in enumerate(zip(fit_means, fit_cis)):
+        ax1.text(i, mean + ci + 0.08, f"{mean:.2f}", ha="center", va="bottom", fontsize=9, fontweight="bold")
+
+    # --- Sağ grafik: Eğitim vs. Held-Out İşbirliği Oranı (%) ---
     ax2.bar(x, coop_means, yerr=coop_cis, capsize=6, color=["#55A868", "#8172B3"], alpha=0.88, width=0.45)
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels)
+    ax2.set_xlabel("Değerlendirme Kümesi")
     ax2.set_ylabel("İşbirliği Oranı (%)")
-    ax2.set_title("Eğitim vs. Held-Out İşbirliği Oranı (%95 GA)")
-    ax2.set_ylim(0, 100)
+    ax2.set_title("Eğitim vs. Held-Out İşbirliği Oranı (%95 Güven Aralığı)")
+    ax2.set_ylim(0, 105)
     ax2.grid(axis="y", linestyle="--", alpha=0.4)
+
+    for i, (mean, ci) in enumerate(zip(coop_means, coop_cis)):
+        ax2.text(i, mean + ci + 2.5, f"%{mean:.1f}", ha="center", va="bottom", fontsize=9, fontweight="bold")
 
     plt.tight_layout()
     out_path = RESULTS_DIR / "exp4_held_out.png"
