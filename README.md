@@ -130,7 +130,7 @@ python3 -m experiments.exp8_coevolution         # 10 seed, yaklaşık 5-6 dakika
 | Sümeyye | Oyun motoru, hazır stratejiler, turnuva, Deney 6 (evrimleşmiş stratejilerle round-robin), kodun birleştirilmesi | Tamamlandı |
 | Hayrunnisa | Genetik algoritma (`ipd/ga.py`) | Tamamlandı |
 | Hayrunnida | Deneyler, istatistik, grafikler (`experiments/`) | Tamamlandı |
-| Ayşenur | Demo scripti ve rapor | Devam ediyor |
+| Ayşenur | Demo scripti ve rapor | Tamamlandı |
 
 ## Çalışma kuralları
 
