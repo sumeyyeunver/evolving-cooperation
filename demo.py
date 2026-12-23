@@ -1,5 +1,6 @@
 import os
 import csv
+import sys
 import subprocess
 import matplotlib.pyplot as plt
 
@@ -158,7 +159,7 @@ def show_noise_results():
 def show_rounds_results():
     # Farklı oyun uzunluklarında elde edilen sonuçları okuyoruz.
     print("\n" + "=" * 50)
-    print("4. DENEY 2: TUR SAYISININ ETKİSİ")
+    print("DENEY 2: TUR SAYISININ ETKİSİ")
     print("=" * 50)
 
     with open("results/exp2_rounds_summary.csv", "r", encoding="utf-8") as file:
@@ -182,7 +183,7 @@ def show_rounds_results():
 def show_opponent_mix_results():
     # Farklı ihanetçi rakip oranlarında elde edilen sonuçları okuyoruz.
     print("\n" + "=" * 50)
-    print("5. DENEY 3: RAKİP DAĞILIMININ ETKİSİ")
+    print("DENEY 3: RAKİP DAĞILIMININ ETKİSİ")
     print("=" * 50)
 
     with open("results/exp3_opponent_mix_summary.csv", "r", encoding="utf-8") as file:
@@ -205,7 +206,7 @@ def show_opponent_mix_results():
 def show_held_out_results():
     # Eğitimde görülen ve görülmeyen rakiplere karşı performansı karşılaştırıyoruz.
     print("\n" + "=" * 50)
-    print("6. DENEY 4: GÖRÜLMEMİŞ RAKİPLER")
+    print("DENEY 4: GÖRÜLMEMİŞ RAKİPLER")
     print("=" * 50)
 
     with open("results/exp4_held_out_summary.csv", "r", encoding="utf-8") as file:
@@ -230,7 +231,7 @@ def show_held_out_results():
 def show_memory_results():
     # Farklı bellek uzunluklarıyla elde edilen sonuçları okuyoruz.
     print("\n" + "=" * 50)
-    print("7. DENEY 5: BELLEK UZUNLUĞUNUN ETKİSİ")
+    print("DENEY 5: BELLEK UZUNLUĞUNUN ETKİSİ")
     print("=" * 50)
 
     with open("results/exp5_memory_summary.csv", "r", encoding="utf-8") as file:
@@ -255,7 +256,7 @@ def show_memory_results():
 def show_evolved_tournament_results():
     # Geliştirilmiş stratejiyi hazır stratejilerle karşılaştırıyoruz.
     print("\n" + "=" * 50)
-    print("8. DENEY 6: STRATEJİ TURNUVASI")
+    print("DENEY 6: STRATEJİ TURNUVASI")
     print("=" * 50)
 
     with open("results/exp6_tournament_summary.csv", "r", encoding="utf-8") as file:
@@ -281,7 +282,7 @@ def show_evolved_tournament_results():
 def show_ga_vs_random_results():
     # Genetik algoritma ile rastgele aramanın sonuçlarını karşılaştırıyoruz.
     print("\n" + "=" * 50)
-    print("9. DENEY 7: GA VE RASTGELE ARAMA")
+    print("DENEY 7: GA VE RASTGELE ARAMA")
     print("=" * 50)
 
     with open("results/exp7_ga_vs_random_summary.csv", "r", encoding="utf-8") as file:
@@ -299,6 +300,23 @@ def show_ga_vs_random_results():
                 f"%{float(row['coop_mean_pct']):<9.2f} | "
                 f"{float(row['seconds_mean']):.2f}"
             )
+    # GA rastgele aramadan anlamlı derecede iyi mi?     
+def show_ga_vs_random_paired_results():
+    print("\n" + "=" * 50)
+    print("DENEY 7: GA VE RANDOM İSTATİSTİKSEL KARŞILAŞTIRMA")
+    print("=" * 50)
+
+    path = "results/exp7_ga_vs_random_paired.csv"
+
+    if not os.path.exists(path):
+        print("İstatistiksel sonuç dosyası bulunamadı.")
+        return
+
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            print(row)
+
 
 # ============================================================
 # 11. DENEY 8: CANLI BİRLİKTE EVRİM (COEVOLUTION)
@@ -307,7 +325,7 @@ def show_ga_vs_random_results():
 def run_coevolution():
     # Coevolution algoritmasını canlı olarak çalıştırıyoruz.
     print("\n" + "=" * 50)
-    print("11. DENEY 8: CANLI BİRLİKTE EVRİM (COEVOLUTION)")
+    print("DENEY 8: CANLI BİRLİKTE EVRİM (COEVOLUTION)")
     print("=" * 50)
 
     print("\nStratejiler birbirlerine karşı evrimleşiyor...")
@@ -315,7 +333,7 @@ def run_coevolution():
 
     # GA modülünü coevolution modunda ayrı bir süreçte çalıştırıyoruz.
     result = subprocess.run(
-    ["python", "-m", "ipd.ga", "--fitness-mode", "coevolution"],
+   [sys.executable, "-m", "ipd.ga", "--fitness-mode", "coevolution"],
     capture_output=True,
     text=True,
     encoding="utf-8",
@@ -343,4 +361,5 @@ if __name__ == "__main__":
     show_memory_results()
     show_evolved_tournament_results()
     show_ga_vs_random_results()
+    show_ga_vs_random_paired_results()
     run_coevolution()
