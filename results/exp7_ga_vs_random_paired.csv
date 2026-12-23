@@ -1,0 +1,5 @@
+memory,noise,n,diff_mean,diff_std,diff_ci95,ga_wins,ties,ga_losses,ci_excludes_zero
+1,0.0,10,0.0,0.0,0.0,0,10,0,False
+1,0.05,10,-0.0015,0.0021,0.0015,1,5,4,False
+2,0.0,10,-0.01,0.0155,0.0111,4,0,6,False
+2,0.05,10,0.0218,0.0238,0.017,8,1,1,True
