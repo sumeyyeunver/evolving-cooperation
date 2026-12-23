@@ -1,0 +1,3 @@
+noise,train_seconds_mean,train_seconds_std,tournament_seconds_mean,tournament_seconds_std
+0.0,6.204,0.518,0.028,0.007
+0.05,6.141,0.793,0.026,0.006

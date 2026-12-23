@@ -97,14 +97,23 @@ Bir fitness hesabı yaklaşık 2–3 ms sürüyor, yani 50 kişilik popülasyonl
 | Pavlov | Kazandıysa aynı hamleye devam eder, kaybettiyse değiştirir |
 | Random | %50 ihtimalle işbirliği yapar |
 
+## Deney 6: evrimleşmiş stratejilerle round-robin
+
+GA'nın bulduğu strateji ("Evolved") ve hiç evrimleşmemiş rastgele bir kromozom ("RandomChrom"), 7 hazır stratejiyle aynı turnuvada oynar. Gürültüsüz ve %5 gürültülü ortamda, 10 seed ile koşulur. GA'nın süresi ve evrimleşen stratejinin misilleme ve affetme davranışı da raporlanır.
+
+```bash
+python3 -m experiments.exp6_evolved_tournament           # 10 seed, yaklaşık 2 dakika
+python3 -m experiments.exp6_evolved_tournament --quick   # 3 seed, demo için
+```
+
 ## Görev bölümü
 
 | Kişi | Kısım | Durum |
 |---|---|---|
-| Sümeyye | Oyun motoru, hazır stratejiler, turnuva, kodun birleştirilmesi | Tamamlandı |
+| Sümeyye | Oyun motoru, hazır stratejiler, turnuva, Deney 6 (evrimleşmiş stratejilerle round-robin), kodun birleştirilmesi | Tamamlandı |
 | Hayrunnisa | Genetik algoritma (`ipd/ga.py`) | Tamamlandı |
-| Hayrunnida | Deneyler, istatistik, grafikler (`experiments/`) | Başlanacak |
-| Ayşenur | Literatür taraması, rapor, sunum | Başlanacak |
+| Hayrunnida | Deneyler, istatistik, grafikler (`experiments/`) | Tamamlandı |
+| Ayşenur | Demo scripti ve rapor | Devam ediyor |
 
 ## Çalışma kuralları
 

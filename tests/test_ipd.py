@@ -9,7 +9,8 @@ import unittest
 from ipd import (C, D, play_match, round_robin, evaluate_against,
                  LookupStrategy, KNOWN_MEMORY_ONE, chromosome_length,
                  AlwaysCooperate, AlwaysDefect, TitForTat, TitForTwoTats,
-                 GrimTrigger, Pavlov, RandomStrategy, baseline_strategies)
+                 GrimTrigger, Pavlov, RandomStrategy, baseline_strategies,
+                 behavior_traits)
 
 
 class TestGame(unittest.TestCase):
@@ -89,6 +90,18 @@ class TestStrategies(unittest.TestCase):
             a = play_match(evo, opp, 100, 0.0, random.Random(5))
             b = play_match(TitForTwoTats(), opp, 100, 0.0, random.Random(5))
             self.assertEqual(a.history1, b.history1, opp.name)
+
+    def test_behavior_traits(self):
+        # TFT: iyi niyetli, misilleme yapar, affeder
+        t = behavior_traits(KNOWN_MEMORY_ONE["TitForTat"])
+        self.assertTrue(t["iyi_niyetli"] and t["misilleme"] and t["affedici"])
+        self.assertEqual(t["benzedigi"], "TitForTat")
+        # Grim benzeri [1,1,0,0,0]: misilleme yapar ama affetmez
+        g = behavior_traits([1, 1, 0, 0, 0])
+        self.assertTrue(g["misilleme"])
+        self.assertFalse(g["affedici"])
+        # AlwaysCooperate ihanete karşılık vermez
+        self.assertFalse(behavior_traits([1, 1, 1, 1, 1])["misilleme"])
 
     def test_wrong_length_raises(self):
         with self.assertRaises(ValueError):

@@ -153,6 +153,60 @@ class LookupStrategy(Strategy):
                 f"DC->{g[3]}  DD->{g[4]}")
 
 
+def behavior_traits(chromosome) -> dict:
+    """Memory-1 kromozomun davranışını hocanın istediği kavramlarla yorumlar.
+
+    Hoca proje tanımında "işbirliği, misilleme ve affetmeyi inceleyin" diyor.
+    Bu fonksiyon kromozomun 5 genine bakıp bu soruları cevaplıyor.
+
+    Kromozom sırası: [ilk, CC, CD, DC, DD]   (1 = C, 0 = D)
+
+    Dönen sözlük:
+        iyi_niyetli : ilk turda işbirliği yapıyor mu?          -> gen[0] == 1
+        isbirligini_surduruyor : ikimiz de C yaptıysak C'ye devam ediyor mu? -> gen[1] == 1
+        misilleme   : ben C yaptım, rakip D yaptı. Karşılık veriyor mu (D)? -> gen[2] == 0
+        affedici    : ben D yaptım (misilleme), rakip C'ye döndü.
+                      Ben de C'ye dönüyor muyum?                -> gen[3] == 1
+        baris_arayan: ikimiz de D yaptıysak C'yi deneyerek
+                      kısır döngüyü kırıyor mu?                 -> gen[4] == 1
+        benzedigi   : bilinen bir stratejiyle birebir aynıysa onun adı
+        ozet        : hepsinin tek cümlelik Türkçe özeti
+
+    Örnek: TFT [1,1,0,1,0] -> iyi niyetli, misilleme yapar, affeder.
+           Grim benzeri [1,1,0,0,0] -> iyi niyetli, misilleme yapar, affetmez.
+    """
+    g = [int(x) for x in chromosome]
+    if len(g) != 5:
+        raise ValueError("behavior_traits sadece memory-1 (5 gen) kromozomlar için")
+
+    traits = {
+        "iyi_niyetli": g[0] == 1,
+        "isbirligini_surduruyor": g[1] == 1,
+        "misilleme": g[2] == 0,
+        "affedici": g[3] == 1,
+        "baris_arayan": g[4] == 1,
+    }
+
+    # Bilinen stratejilerden biriyle aynı mı? [1,1,0,0,0] memory-1 dünyasında
+    # Grim'in karşılığı olduğu için onu da listeye ekliyoruz.
+    known = dict(KNOWN_MEMORY_ONE)
+    known["GrimTrigger (memory-1)"] = [1, 1, 0, 0, 0]
+    traits["benzedigi"] = next((name for name, c in known.items() if c == g), "bilinen bir strateji değil")
+
+    # Okunur özet cümlesi (demo ve rapor için)
+    parcalar = [
+        "iyi niyetli başlar" if traits["iyi_niyetli"] else "ihanetle başlar",
+        "misilleme yapar" if traits["misilleme"] else "ihanete karşılık vermez",
+        "affeder" if traits["affedici"] else "affetmez",
+    ]
+    if not traits["isbirligini_surduruyor"]:
+        parcalar.append("işbirliği varken bile ihanet eder (sömürür)")
+    if traits["baris_arayan"]:
+        parcalar.append("karşılıklı ihanetten sonra barışı dener")
+    traits["ozet"] = ", ".join(parcalar)
+    return traits
+
+
 # ===========================================================================
 # HAZIR (BASELINE) STRATEJİLER
 # ===========================================================================
