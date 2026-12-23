@@ -106,6 +106,23 @@ python3 -m experiments.exp6_evolved_tournament           # 10 seed, yaklaşık 2
 python3 -m experiments.exp6_evolved_tournament --quick   # 3 seed, demo için
 ```
 
+## Deney 7: GA ile rastgele aramanın karşılaştırılması (ablation)
+
+GA, aynı bütçeyle (5000 fitness hesabı) evrim yapmayan rastgele aramayla karşılaştırılır. Memory-1/2 ve gürültü 0/%5 koşullarında 10 seed ile koşulur. Her seed'de iki yöntem eşleştirilerek fark ve %95 güven aralığı hesaplanır, bir çalıştırmanın süresi de kaydedilir.
+
+```bash
+python3 -m experiments.exp7_ga_vs_random   # 10 seed, yaklaşık 6 dakika
+```
+
+## Deney 8: popülasyon içi evrim (coevolution)
+
+Bu deneyde stratejiler sabit rakiplerle değil, popülasyondaki diğer bireylerle oynar; rakipler de evrimleşir. Başlangıçta bencil stratejiler de vardır. Gürültüsüz ve %5 gürültülü ortamda 10 seed ile koşulur, nesiller boyunca popülasyonun işbirliği oranı ve son nesilde baskın olan strateji raporlanır.
+
+```bash
+python3 -m ipd.ga --fitness-mode coevolution   # tek çalıştırma, yaklaşık 13 saniye
+python3 -m experiments.exp8_coevolution         # 10 seed, yaklaşık 5-6 dakika
+```
+
 ## Görev bölümü
 
 | Kişi | Kısım | Durum |
