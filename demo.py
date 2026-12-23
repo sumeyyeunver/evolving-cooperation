@@ -300,10 +300,11 @@ def show_ga_vs_random_results():
                 f"%{float(row['coop_mean_pct']):<9.2f} | "
                 f"{float(row['seconds_mean']):.2f}"
             )
-    # GA rastgele aramadan anlamlı derecede iyi mi?     
+
 def show_ga_vs_random_paired_results():
+    # GA ve rastgele arama sonuçları arasındaki istatistiksel anlamlılığı inceliyoruz.
     print("\n" + "=" * 50)
-    print("DENEY 7: GA VE RANDOM İSTATİSTİKSEL KARŞILAŞTIRMA")
+    print("DENEY 7: GA VE RASTGELE ARAMA İSTATİSTİKSEL KARŞILAŞTIRMA")
     print("=" * 50)
 
     path = "results/exp7_ga_vs_random_paired.csv"
@@ -314,10 +315,15 @@ def show_ga_vs_random_paired_results():
 
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
+
+        print("\nBellek | Gürültü | Fark (GA-Rastgele) | GA kazandı/berabere/kaybetti | Sonuç")
+        print("-" * 85)
+
         for row in reader:
-            print(row)
-
-
+            sonuc = "anlamlı" if row["ci_excludes_zero"] == "True" else "şansla açıklanabilir"
+            print(f"{row['memory']:<6} | %{float(row['noise']) * 100:<6.0f} | "
+                  f"{float(row['diff_mean']):+.4f} ± {float(row['diff_ci95']):.4f}  | "
+                  f"{row['ga_wins']}/{row['ties']}/{row['ga_losses']:<24} | {sonuc}")
 # ============================================================
 # 11. DENEY 8: CANLI BİRLİKTE EVRİM (COEVOLUTION)
 # ============================================================
