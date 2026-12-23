@@ -11,7 +11,8 @@ import random
 import unittest
 
 from ipd import AlwaysCooperate, LookupStrategy, TitForTat, AlwaysDefect, evaluate_against
-from ipd.ga import crossover, mutate, random_chromosome, run_ga, tournament_selection
+from ipd.ga import (coevolution_fitness, crossover, mutate, random_chromosome,
+                    random_search, run_ga, tournament_selection)
 
 
 class TestOperators(unittest.TestCase):
@@ -102,6 +103,66 @@ class TestRunGA(unittest.TestCase):
         # 2 kişilik popülasyonda 3 kişilik turnuva yapılamaz, hata vermeli
         with self.assertRaises(ValueError):
             run_ga(pop_size=2, tournament_k=3)
+
+    def test_cost_is_recorded(self):
+        # Hesaplama maliyeti: fitness hesabı sayısı ve süre kaydedilmeli
+        res = run_ga(pop_size=10, generations=4, rounds=20, seed=0)
+        self.assertEqual(res.evaluations, 40)   # 10 birey x 4 nesil
+        self.assertGreater(res.elapsed_seconds, 0)
+
+
+class TestRandomSearch(unittest.TestCase):
+    # GA ile karşılaştırma için kullanılan rastgele arama
+
+    def test_budget_and_history(self):
+        # 100 örnek, 25'lik gruplar -> 4 kayıt; bütçe kadar fitness hesabı
+        res = random_search(n_samples=100, batch_size=25, rounds=20, seed=0)
+        self.assertEqual(res.evaluations, 100)
+        self.assertEqual(len(res.history), 4)
+        self.assertEqual(len(res.best_chromosome), 5)
+
+    def test_same_seed_same_result(self):
+        args = dict(n_samples=60, rounds=20, noise=0.05)
+        self.assertEqual(random_search(seed=3, **args), random_search(seed=3, **args))
+
+    def test_finds_optimum_in_small_space(self):
+        # memory=1'de sadece 32 strateji var; 500 rastgele deneme en iyiyi bulmalı
+        opponents = [TitForTat(), AlwaysDefect(), AlwaysCooperate()]
+        optimum = max(evaluate_against(LookupStrategy(c), opponents, 50)[0]
+                      for c in itertools.product([0, 1], repeat=5))
+        res = random_search(opponents=opponents, n_samples=500, rounds=50, seed=0)
+        self.assertAlmostEqual(res.best_fitness, optimum)
+
+
+
+class TestCoevolution(unittest.TestCase):
+    # Popülasyon içi turnuva (bireyler birbirleriyle oynar)
+
+    def test_fitness_values(self):
+        # Hep ihanet [00000] ve hep işbirliği [11111]: ihanet eden 5, eden 0 alır
+        res = coevolution_fitness([[0] * 5, [1] * 5], 1, 10, 0.0, 1, random.Random(0))
+        self.assertEqual(res, [(5.0, 0.0), (0.0, 1.0)])
+
+    def test_no_self_play(self):
+        # Üç TFT birbirleriyle hep işbirliği yapar: herkes 3 puan, %100 işbirliği
+        res = coevolution_fitness([[1, 1, 0, 1, 0]] * 3, 1, 10, 0.0, 1, random.Random(0))
+        self.assertEqual(res, [(3.0, 1.0)] * 3)
+
+    def test_run_and_final_population(self):
+        res = run_ga(pop_size=10, generations=4, rounds=20, seed=0,
+                     fitness_mode="coevolution")
+        self.assertEqual(len(res.history), 4)
+        self.assertEqual(len(res.final_population), 10)
+        self.assertEqual(res.evaluations, 40)
+
+    def test_same_seed_same_result(self):
+        args = dict(pop_size=8, generations=3, rounds=20, noise=0.05,
+                    fitness_mode="coevolution")
+        self.assertEqual(run_ga(seed=2, **args), run_ga(seed=2, **args))
+
+    def test_bad_mode(self):
+        with self.assertRaises(ValueError):
+            run_ga(fitness_mode="yanlis")
 
 
 if __name__ == "__main__":
